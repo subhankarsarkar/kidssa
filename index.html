@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kids Space Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFF4CF;--ink:#2B2350;--red:#FF5A5F;--mint:#2EC4B6;--sun:#FFC93C;--grape:#7B5CFF;--green:#B8F0A8}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:'Fredoka','Trebuchet MS',system-ui,sans-serif;font-size:18px}
+.wrap{max-width:940px;margin:0 auto;padding:24px 20px 48px}
+.bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+h1{margin:0;font-size:clamp(28px,6vw,42px);font-weight:600;line-height:1.05}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:999px;background:var(--sun);color:var(--ink);border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);font:inherit;font-weight:600;text-decoration:none;cursor:pointer;transition:transform .1s,box-shadow .1s}
+.btn:hover{background:#FFD65E}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:0 5px 0 var(--ink)}
+.btn:focus-visible,.num:focus-visible{outline:3px solid var(--grape);outline-offset:3px}
+video{display:block;width:100%;background:#000;border-radius:22px;border:4px solid var(--ink);box-shadow:0 8px 0 var(--ink)}
+.banner{display:block;margin:0 auto 26px;max-width:760px}
+.banner img{display:block;width:100%;height:auto;border-radius:22px;border:4px solid var(--ink);box-shadow:0 8px 0 var(--ink)}
+.stage{position:relative}
+.start{position:absolute;left:50%;top:50%;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;background:var(--sun);border:4px solid var(--ink);box-shadow:0 6px 0 var(--ink);cursor:pointer;display:grid;place-items:center;transition:transform .1s,box-shadow .1s}
+.start::after{content:"";border-style:solid;border-width:18px 0 18px 30px;border-color:transparent transparent transparent var(--ink);margin-left:8px}
+.start:hover{background:#FFD65E}
+.start:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.start:focus-visible{outline:3px solid var(--grape);outline-offset:4px}
+[hidden]{display:none!important}
+.ctrl{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:26px 0 10px}
+.count{font-size:22px;font-weight:600}
+.auto{display:flex;align-items:center;gap:8px;font-weight:500}
+.auto input{width:20px;height:20px;accent-color:var(--grape)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:12px;margin-top:26px}
+.num{font:inherit;font-weight:600;padding:10px 0;border-radius:14px;border:3px solid var(--ink);background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--ink);cursor:pointer}
+.num:hover{background:#F3FFEF}
+.num[aria-current="true"]{background:var(--green)}
+.hint{margin:22px 0 0;opacity:.75;font-size:16px}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <a class="btn" href="https://subhankarsarkar.github.io/kidsworld/">&larr; Back to Kids World</a>
+    <h1>Kids Space Academy</h1>
+  </div>
+
+  <div class="banner"><img src="thumbs/1.png" alt="A child and a friendly purple alien outside a glass dome space party on a purple planet" onerror="this.parentNode.hidden=true"></div>
+
+  <div class="stage">
+    <video id="video" controls playsinline></video>
+    <button class="start" id="start" type="button" aria-label="Play"></button>
+  </div>
+
+  <div class="ctrl">
+    <button class="btn" id="prev" type="button">&larr; Previous</button>
+    <span class="count" id="count" aria-live="polite"></span>
+    <button class="btn" id="next" type="button">Next &rarr;</button>
+  </div>
+  <label class="auto"><input type="checkbox" id="auto" checked> Play the next clip automatically</label>
+
+  <div class="list" id="list" role="group" aria-label="Choose a clip"></div>
+  <p class="hint">Tip: use the left and right arrow keys to move between clips.</p>
+</div>
+<script>
+  // Total number of clips. Clip N uses videos/N.mp4
+  const TOTAL = 20;
+  const $ = id => document.getElementById(id);
+  const v = $("video");
+  let cur = 1;
+
+  const list = $("list");
+  for (let i = 1; i <= TOTAL; i++) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "num";
+    b.textContent = i;
+    b.setAttribute("aria-label", "Clip " + i);
+    b.onclick = () => go(i);
+    list.appendChild(b);
+  }
+
+  function go(n, play = true) {
+    if (n < 1 || n > TOTAL) return;
+    cur = n;
+    v.src = "videos/" + n + ".mp4";
+    if (play) v.play().catch(() => {});
+    $("count").textContent = "Clip " + n + " of " + TOTAL;
+    $("prev").disabled = n === 1;
+    $("next").disabled = n === TOTAL;
+    list.querySelectorAll(".num").forEach((b, i) => b.setAttribute("aria-current", i + 1 === n ? "true" : "false"));
+  }
+
+  $("prev").onclick = () => go(cur - 1);
+  $("next").onclick = () => go(cur + 1);
+  v.addEventListener("ended", () => { if ($("auto").checked) go(cur + 1); });
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") go(cur - 1);
+    if (e.key === "ArrowRight") go(cur + 1);
+  });
+
+  // Big play button: starts the clip, hides while playing, comes back after the last clip
+  $("start").onclick = () => { if (v.ended && cur === TOTAL) go(1); else v.play().catch(() => {}); };
+  v.addEventListener("play", () => { $("start").hidden = true; });
+  v.addEventListener("ended", () => { if (cur === TOTAL) $("start").hidden = false; });
+
+  go(1, false);
+</script>
+</body>
+</html>
